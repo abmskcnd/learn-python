@@ -1,0 +1,577 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+  background: var(--color-background-secondary, #f6f8fa);
+  color: var(--color-text-primary, #24292f);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.app {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.filter-btn {
+  font-size: 12px;
+  line-height: 1;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 0.5px solid var(--color-border-secondary, #d0d7de);
+  background: var(--color-background-primary, #ffffff);
+  color: var(--color-text-secondary, #57606a);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+}
+.filter-btn:hover {
+  border-color: var(--color-border-primary, #b6c0ca);
+  color: var(--color-text-primary, #24292f);
+}
+.filter-btn:active { transform: translateY(1px); }
+.filter-btn:focus-visible {
+  outline: 2px solid var(--color-border-primary, #b6c0ca);
+  outline-offset: 2px;
+}
+.filter-btn.active {
+  background: var(--color-background-secondary, #f6f8fa);
+  color: var(--color-text-primary, #24292f);
+  border-color: var(--color-border-primary, #b6c0ca);
+  font-weight: 500;
+}
+
+.progress-text {
+  font-size: 13px;
+  color: var(--color-text-secondary, #57606a);
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--color-border-tertiary, #d8dee4);
+  border-radius: 999px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--color-text-secondary, #57606a);
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+.card {
+  background: var(--color-background-primary, #ffffff);
+  border: 0.5px solid var(--color-border-tertiary, #d8dee4);
+  border-radius: var(--border-radius-lg, 12px);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  transition: border-color 0.15s, transform 0.12s;
+}
+.card:hover {
+  border-color: var(--color-border-secondary, #d0d7de);
+  transform: translateY(-1px);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0.75rem;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tag-python { background: #EAF3DE; color: #3B6D11; }
+.tag-openai { background: #E6F1FB; color: #185FA5; }
+
+.question {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary, #24292f);
+  line-height: 1.5;
+}
+
+.reveal-btn {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--color-text-secondary, #57606a);
+  background: var(--color-background-secondary, #f6f8fa);
+  border: 0.5px solid var(--color-border-tertiary, #d8dee4);
+  border-radius: var(--border-radius-md, 10px);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+}
+.reveal-btn:hover { border-color: var(--color-border-secondary, #d0d7de); }
+.reveal-btn:active { transform: translateY(1px); }
+.reveal-btn:focus-visible {
+  outline: 2px solid var(--color-border-primary, #b6c0ca);
+  outline-offset: 2px;
+}
+.reveal-btn[aria-expanded="true"] {
+  color: var(--color-text-primary, #24292f);
+  border-color: var(--color-border-secondary, #d0d7de);
+}
+
+.answer {
+  display: none;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 0.5px solid var(--color-border-tertiary, #d8dee4);
+  animation: fadeIn 0.2s ease;
+}
+.answer.open { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+.answer p {
+  font-size: 14px;
+  color: var(--color-text-primary, #24292f);
+  line-height: 1.65;
+  margin-bottom: 0.5rem;
+}
+.answer p:last-child { margin-bottom: 0; }
+
+.answer pre {
+  background: var(--color-background-secondary, #f6f8fa);
+  border: 0.5px solid var(--color-border-tertiary, #d8dee4);
+  border-radius: var(--border-radius-md, 10px);
+  padding: 10px 12px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-text-primary, #24292f);
+  overflow-x: auto;
+  margin-top: 8px;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.answer pre code { display: block; }
+
+.no-result {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-secondary, #57606a);
+  font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .app { padding: 1rem 0.75rem 1.5rem; }
+  .card { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<div class="app">
+  <div class="top-bar">
+    <div class="filter-group" id="filters">
+      <button class="filter-btn active" data-cat="all">Tất cả</button>
+      <button class="filter-btn" data-cat="python">Python</button>
+      <button class="filter-btn" data-cat="openai">OpenAI API</button>
+    </div>
+    <span class="progress-text" id="progress-text">0 / 0 đã xem</span>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div id="cards-container"></div>
+</div>
+
+<script>
+const QA = [
+  {
+    cat: "python",
+    q: "Comment một dòng và nhiều dòng trong Python viết như thế nào?",
+    a: `Dùng <code>#</code> cho comment một dòng. Dùng triple-quote <code>\"\"\"..\"\"\"</code> cho docstring nhiều dòng (thường đặt đầu hàm/class).`,
+    code: `# Đây là comment một dòng\n\ndef tinh_tong(a, b):\n    \"\"\"Trả về tổng a + b.\"\"\"\n    return a + b`
+  },
+  {
+    cat: "python",
+    q: "Python có những kiểu dữ liệu cơ bản nào? Phân biệt int, float, str, bool.",
+    a: `<b>int</b>: số nguyên (42). <b>float</b>: số thực (3.14). <b>str</b>: chuỗi ký tự ("hello"). <b>bool</b>: True/False — bool là subclass của int nên True == 1 và False == 0.`,
+    code: `print(type(42))      # int\nprint(type(3.14))    # float\nprint(type("hi"))    # str\nprint(True == 1)     # True`
+  },
+  {
+    cat: "python",
+    q: "Phép tính // và % trong Python có nghĩa là gì?",
+    a: `<b>//</b> là chia lấy phần nguyên (floor division). <b>%</b> là modulo — lấy phần dư sau khi chia.`,
+    code: `print(10 // 3)  # 3  (phần nguyên)\nprint(10 % 3)   # 1  (phần dư)\nprint(2 ** 8)   # 256 (lũy thừa)`
+  },
+  {
+    cat: "python",
+    q: "is khác == như thế nào? Cho ví dụ.",
+    a: `<b>==</b> so sánh giá trị. <b>is</b> so sánh địa chỉ bộ nhớ (cùng một object hay không). Hai list có cùng nội dung thì == True nhưng is False.`,
+    code: `a = [1, 2, 3]\nb = [1, 2, 3]\nprint(a == b)  # True  — cùng giá trị\nprint(a is b)  # False — khác object\n\nc = a\nprint(a is c)  # True  — cùng object`
+  },
+  {
+    cat: "python",
+    q: "List, Tuple, Set, Dict khác nhau thế nào? Khi nào dùng cái nào?",
+    a: `<b>List []</b>: có thứ tự, sửa được, cho phép trùng → dùng khi cần collection thay đổi được.\n<b>Tuple ()</b>: có thứ tự, KHÔNG sửa được, cho phép trùng → dùng cho dữ liệu cố định (tọa độ, RGB).\n<b>Set {}</b>: không thứ tự, không trùng → dùng để loại duplicate hoặc kiểm tra tập hợp.\n<b>Dict {}</b>: cặp key-value, key unique → dùng khi cần tra cứu theo key.`,
+    code: `lst = [1, 2, 2, 3]     # list\ntpl = (10.5, 106.7)    # tuple — tọa độ\nst  = {1, 2, 2, 3}    # {1, 2, 3} — tự xóa trùng\ndct = {"ten": "Dong"}  # dict`
+  },
+  {
+    cat: "python",
+    q: "Cách thêm, xoá phần tử trong List?",
+    a: `Dùng <b>append()</b> thêm cuối, <b>insert(i, val)</b> chèn vào vị trí i, <b>remove(val)</b> xóa theo giá trị, <b>pop(i)</b> xóa theo index và trả về giá trị đó.`,
+    code: `lst = ["a", "b", "c"]\nlst.append("d")      # ['a','b','c','d']\nlst.insert(1, "x")   # ['a','x','b','c','d']\nlst.remove("x")      # ['a','b','c','d']\nval = lst.pop()      # val='d', lst=['a','b','c']`
+  },
+  {
+    cat: "python",
+    q: "List comprehension là gì? Viết ví dụ lọc số chẵn từ 0-9.",
+    a: `List comprehension là cú pháp ngắn gọn để tạo list mới từ một iterable, có thể kèm điều kiện lọc. Cú pháp: <code>[biểu_thức for x in iterable if điều_kiện]</code>`,
+    code: `# Dài dòng\nchan = []\nfor x in range(10):\n    if x % 2 == 0:\n        chan.append(x)\n\n# List comprehension — ngắn gọn hơn\nchan = [x for x in range(10) if x % 2 == 0]\n# [0, 2, 4, 6, 8]`
+  },
+  {
+    cat: "python",
+    q: "Cách truy cập và duyệt Dictionary trong Python?",
+    a: `Dùng <b>dict[key]</b> để lấy giá trị (raise KeyError nếu không có). Dùng <b>dict.get(key, default)</b> để an toàn hơn. Duyệt bằng <b>.items()</b> để lấy cả key lẫn value.`,
+    code: `d = {"ten": "Dong", "tuoi": 25}\n\nprint(d["ten"])             # "Dong"\nprint(d.get("luong", 0))   # 0 — không lỗi\n\nfor key, val in d.items():\n    print(f"{key}: {val}")`
+  },
+  {
+    cat: "python",
+    q: "break và continue trong vòng lặp dùng để làm gì?",
+    a: `<b>break</b>: thoát hoàn toàn khỏi vòng lặp ngay lập tức.\n<b>continue</b>: bỏ qua iteration hiện tại, tiếp tục iteration tiếp theo.`,
+    code: `for i in range(10):\n    if i == 3:\n        continue    # bỏ qua i=3\n    if i == 7:\n        break       # dừng tại i=7\n    print(i)        # in: 0 1 2 4 5 6`
+  },
+  {
+    cat: "python",
+    q: "Khi nào dùng for loop, khi nào dùng while loop?",
+    a: `<b>for</b>: khi biết trước số lần lặp hoặc duyệt qua một collection (list, dict, range...).\n<b>while</b>: khi lặp cho đến khi một điều kiện nào đó thỏa mãn — số lần lặp không biết trước.`,
+    code: `# for — duyệt list rõ ràng\nfor item in ["a","b","c"]:\n    print(item)\n\n# while — chờ điều kiện\nwhile not ket_noi_thanh_cong:\n    thu_ket_noi_lai()`
+  },
+  {
+    cat: "python",
+    q: "f-string là gì và tại sao nên dùng thay vì format() hay %?",
+    a: `f-string (Python 3.6+) cho phép nhúng biểu thức Python trực tiếp vào chuỗi với cú pháp <code>f"...{biểu_thức}..."</code>. Dễ đọc hơn, nhanh hơn, hỗ trợ biểu thức ngay bên trong.`,
+    code: `ten = "Dong"\ntuoi = 25\n\n# f-string\nprint(f"Xin chào {ten}, {tuoi} tuổi")\nprint(f"2 + 2 = {2+2}")\nprint(f"Tỉ lệ: {0.756:.1%}")  # "75.6%"`
+  },
+  {
+    cat: "python",
+    q: "Giá trị nào là Falsy trong Python?",
+    a: `Các giá trị được coi là False khi dùng trong điều kiện: <b>0</b>, <b>0.0</b>, <b>\"\"</b> (chuỗi rỗng), <b>[]</b> (list rỗng), <b>{}</b> (dict/set rỗng), <b>()</b> (tuple rỗng), <b>None</b>, <b>False</b>.`,
+    code: `if not []:    print("list rỗng là falsy")   # in\nif not "":    print("str rỗng là falsy")    # in\nif not 0:     print("0 là falsy")           # in\nif not None:  print("None là falsy")        # in`
+  },
+  {
+    cat: "openai",
+    q: "Các model OpenAI phổ biến hiện nay là gì? Khi nào dùng model nào?",
+    a: `<b>gpt-4o</b>: mạnh nhất, hỗ trợ text + image, dùng cho tác vụ phức tạp.\n<b>gpt-4o-mini</b>: nhỏ hơn, rẻ hơn, vẫn thông minh → cân bằng chi phí/chất lượng.\n<b>gpt-3.5-turbo</b>: nhanh, rẻ, dùng cho tác vụ đơn giản.\n<b>o1 / o1-mini</b>: reasoning model, tư duy sâu, dùng cho bài toán logic/toán.`,
+    code: `# Dùng gpt-4o-mini cho hầu hết use case\nresponse = client.chat.completions.create(\n    model="gpt-4o-mini",\n    messages=[...]\n)`
+  },
+  {
+    cat: "openai",
+    q: "Cách xác thực API key OpenAI an toàn trong Python?",
+    a: `Không hardcode key trong code. Dùng <b>biến môi trường</b> hoặc file <b>.env</b> với thư viện python-dotenv. Key sẽ tự được đọc nếu đặt tên là <code>OPENAI_API_KEY</code>.`,
+    code: `# Cách 1: biến môi trường\nimport os\nfrom openai import OpenAI\nclient = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))\n\n# Cách 2: file .env (pip install python-dotenv)\nfrom dotenv import load_dotenv\nload_dotenv()\nclient = OpenAI()  # tự đọc OPENAI_API_KEY`
+  },
+  {
+    cat: "openai",
+    q: "Ba role trong Chat Completions là gì? Giải thích từng role.",
+    a: `<b>system</b>: định hình nhân cách, vai trò, hành vi của AI (chạy một lần đầu).\n<b>user</b>: tin nhắn của người dùng.\n<b>assistant</b>: phản hồi của AI — dùng để lưu lịch sử hội thoại trong multi-turn.`,
+    code: `messages = [\n    {"role": "system",    "content": "Bạn là chuyên gia Python."},\n    {"role": "user",      "content": "List là gì?"},\n    {"role": "assistant", "content": "List là..."},  # lịch sử\n    {"role": "user",      "content": "Tuple thì sao?"}\n]`
+  },
+  {
+    cat: "openai",
+    q: "Cách lấy nội dung text từ response của OpenAI API?",
+    a: `Nội dung phản hồi nằm tại <code>response.choices[0].message.content</code>. Ngoài ra có thể xem token đã dùng qua <code>response.usage</code>.`,
+    code: `response = client.chat.completions.create(\n    model="gpt-4o-mini",\n    messages=[{"role":"user","content":"Xin chào"}]\n)\n\ntext   = response.choices[0].message.content\ntokens = response.usage.total_tokens\nprint(text)\nprint(f"Dùng {tokens} tokens")`
+  },
+  {
+    cat: "openai",
+    q: "temperature trong OpenAI API là gì? Nên set bao nhiêu?",
+    a: `<b>temperature</b> (0–2) kiểm soát độ ngẫu nhiên của phản hồi.\n<b>0</b>: ổn định, deterministic — dùng cho Q&A, classification, code.\n<b>0.7</b>: cân bằng — phổ biến nhất.\n<b>1–2</b>: sáng tạo hơn — dùng cho viết lách, brainstorm.`,
+    code: `# Cho code generation → temperature thấp\nclient.chat.completions.create(\n    model="gpt-4o-mini",\n    messages=[...],\n    temperature=0.2,\n    max_tokens=500\n)`
+  },
+  {
+    cat: "openai",
+    q: "Xây dựng multi-turn conversation (hội thoại nhiều lượt) như thế nào?",
+    a: `Giữ một list <b>messages</b> và mỗi lượt thêm tin nhắn user + phản hồi assistant vào. Gửi toàn bộ lịch sử lên mỗi request — API không tự nhớ lịch sử.`,
+    code: `history = [{"role":"system","content":"Bạn là trợ lý Python."}]\n\nwhile True:\n    user_in = input("Bạn: ")\n    history.append({"role":"user","content":user_in})\n    \n    res = client.chat.completions.create(\n        model="gpt-4o-mini", messages=history)\n    reply = res.choices[0].message.content\n    \n    history.append({"role":"assistant","content":reply})\n    print(f"AI: {reply}")`
+  },
+  {
+    cat: "openai",
+    q: "Xử lý lỗi khi gọi OpenAI API như thế nào?",
+    a: `Import các exception class từ openai: <b>AuthenticationError</b> (sai key), <b>RateLimitError</b> (vượt giới hạn gọi), <b>APIError</b> (lỗi server). Với RateLimitError nên retry với exponential backoff.`,
+    code: `from openai import OpenAI, AuthenticationError, RateLimitError\nimport time\n\ntry:\n    response = client.chat.completions.create(...)\nexcept AuthenticationError:\n    print("API key sai!")\nexcept RateLimitError:\n    time.sleep(2)  # chờ rồi retry\n    # retry logic...\nexcept Exception as e:\n    print(f"Lỗi: {e}")`
+  },
+  {
+    cat: "openai",
+    q: "Prompt design tốt có những nguyên tắc nào?",
+    a: `1. <b>Rõ ràng, cụ thể</b>: nói rõ muốn gì, format nào, độ dài bao nhiêu.\n2. <b>Gán vai trò qua system prompt</b>: "Bạn là chuyên gia...".\n3. <b>Few-shot prompting</b>: cho ví dụ input → output mẫu.\n4. <b>Chain-of-thought</b>: yêu cầu suy nghĩ từng bước.\n5. <b>Chia nhỏ tác vụ phức tạp</b> thành nhiều bước.`,
+    code: `# Few-shot example\nprompt = """\nPhân loại (Tích cực/Tiêu cực/Trung tính):\n"Trời đẹp quá!" → Tích cực\n"Bị trễ xe." → Tiêu cực\n"Đang đọc sách." → Trung tính\n"Code chạy ngon!" →\n"""`
+  },
+  {
+    cat: "openai",
+    q: "Kể 3 use case thực tế của OpenAI API trong Python.",
+    a: `1. <b>Tóm tắt văn bản</b>: truyền bài báo/tài liệu dài, yêu cầu tóm trong N từ.\n2. <b>Phân tích cảm xúc</b>: classify review/comment là tích cực/tiêu cực, trả JSON.\n3. <b>Sinh code tự động</b>: mô tả chức năng bằng tiếng Việt, model tự viết code Python.\nNgoài ra: chatbot CSKH, dịch thuật, trích xuất thông tin từ văn bản...`,
+    code: `def tom_tat(van_ban):\n    res = client.chat.completions.create(\n        model="gpt-4o-mini",\n        messages=[\n            {"role":"system","content":"Tóm tắt trong 100 từ."},\n            {"role":"user","content":van_ban}\n        ]\n    )\n    return res.choices[0].message.content`
+  },
+
+  // ===== Thêm flashcards nâng cao (vẫn trong phạm vi basics) =====
+  {
+    cat: "python",
+    q: "Phân biệt =, == và += trong Python?",
+    a: `<b>=</b> là gán giá trị cho biến. <b>==</b> là so sánh giá trị (trả True/False). <b>+=</b> là cộng rồi gán lại (tương đương <code>x = x + 1</code>).`,
+    code: `x = 5\n# gán\nx = 10\n\n# so sánh\nprint(x == 10)  # True\n\n# cộng rồi gán\nx += 3\nprint(x)        # 13`
+  },
+  {
+    cat: "python",
+    q: "Thứ tự ưu tiên toán tử (operator precedence) cơ bản cần nhớ?",
+    a: `Ưu tiên thường gặp: <b>()</b> trước, rồi <b>**</b>, rồi <b>* / // %</b>, rồi <b>+ -</b>, rồi so sánh (<code>&lt; &gt; ==</code>), rồi <b>not</b>, <b>and</b>, <b>or</b>.`,
+    code: `print(2 + 3 * 4)      # 14\nprint((2 + 3) * 4)    # 20\nprint(2 ** 3 ** 2)     # 512 (tính từ phải: 2**(3**2))\nprint(True or False and False)  # True (and ưu tiên hơn or)`
+  },
+  {
+    cat: "python",
+    q: "Floor division (//) với số âm hoạt động thế nào?",
+    a: `<code>//</code> là chia lấy phần nguyên theo kiểu <b>floor</b> (làm tròn xuống). Vì vậy với số âm, kết quả có thể “nhỏ hơn” bạn tưởng.`,
+    code: `print(7 // 3)    # 2\nprint(-7 // 3)   # -3  (floor của -2.333...)\nprint(-7 % 3)    # 2   (luôn cùng dấu với số chia 3)`
+  },
+  {
+    cat: "python",
+    q: "Các cách ép kiểu (type casting) thường gặp và lỗi hay gặp?",
+    a: `Dùng <code>int()</code>, <code>float()</code>, <code>str()</code>, <code>bool()</code>. Lỗi hay gặp: <code>int("3.14")</code> sẽ lỗi vì chuỗi không phải số nguyên hợp lệ.`,
+    code: `print(int("5"))       # 5\nprint(float("3.14"))  # 3.14\nprint(str(100))       # '100'\nprint(bool(0))        # False\n\n# int("3.14")  # ValueError`
+  },
+  {
+    cat: "python",
+    q: "String có mutable không? Vì sao s = s + 'x' có thể chậm?",
+    a: `String là <b>immutable</b> (không sửa trực tiếp). Nối chuỗi bằng <code>+</code> trong loop có thể tạo nhiều string mới → chậm. Thường dùng list + <code>"".join()</code> khi nối nhiều lần.`,
+    code: `parts = ["a", "b", "c"]\nprint("".join(parts))  # abc\n\n# ví dụ loop nối nhiều lần (không tối ưu)\ns = ""\nfor ch in parts:\n    s = s + ch\nprint(s)`
+  },
+  {
+    cat: "python",
+    q: "Slicing trong list/string là gì?",
+    a: `Slicing lấy một phần của sequence theo cú pháp <code>x[start:stop:step]</code>. <code>stop</code> không bao gồm. Dùng <code>x[::-1]</code> để đảo nhanh.`,
+    code: `s = "python"\nprint(s[0:2])   # 'py'\nprint(s[::2])   # 'pto'\nprint(s[::-1])  # 'nohtyp'\n\nlst = [0,1,2,3,4]\nprint(lst[1:4]) # [1,2,3]`
+  },
+  {
+    cat: "python",
+    q: "Copy list: khác nhau giữa a=b và a=b[:] / b.copy()?",
+    a: `<code>a = b</code> chỉ tạo thêm <b>reference</b> tới cùng list. <code>b.copy()</code> hoặc <code>b[:]</code> tạo list mới (shallow copy).`,
+    code: `b = [1, 2, 3]\na = b\na.append(4)\nprint(b)  # [1,2,3,4] (bị ảnh hưởng)\n\nb = [1, 2, 3]\na = b.copy()\na.append(4)\nprint(b)  # [1,2,3] (không ảnh hưởng)`
+  },
+  {
+    cat: "python",
+    q: "append vs extend vs + trong list khác gì?",
+    a: `<code>append(x)</code> thêm 1 phần tử (có thể là list). <code>extend(iterable)</code> thêm từng phần tử. <code>+</code> tạo list mới (không sửa list cũ).`,
+    code: `a = [1, 2]\na.append([3, 4])\nprint(a)  # [1, 2, [3, 4]]\n\nb = [1, 2]\nb.extend([3, 4])\nprint(b)  # [1, 2, 3, 4]\n\nc = [1, 2] + [3, 4]\nprint(c)  # [1,2,3,4]`
+  },
+  {
+    cat: "python",
+    q: "remove() và pop() khác nhau ra sao?",
+    a: `<code>remove(val)</code> xóa theo <b>giá trị</b> (xóa phần tử đầu tiên khớp). <code>pop(i)</code> xóa theo <b>index</b> và <b>trả về</b> phần tử bị xóa.`,
+    code: `lst = ["a", "b", "b"]\nlst.remove("b")\nprint(lst)     # ['a','b']\n\nval = lst.pop(0)\nprint(val)     # 'a'\nprint(lst)     # ['b']`
+  },
+  {
+    cat: "python",
+    q: "sort() khác sorted() thế nào?",
+    a: `<code>list.sort()</code> sắp xếp <b>tại chỗ</b> và trả <code>None</code>. <code>sorted(iterable)</code> trả về list mới, không thay đổi input.`,
+    code: `nums = [3, 1, 2]\nprint(sorted(nums))  # [1,2,3]\nprint(nums)          # [3,1,2]\n\nnums.sort()\nprint(nums)          # [1,2,3]`
+  },
+  {
+    cat: "python",
+    q: "Tạo set rỗng như thế nào? Vì sao {} không phải set?",
+    a: `<code>{}</code> là <b>dict rỗng</b>. Set rỗng phải dùng <code>set()</code>.`,
+    code: `a = {}\nprint(type(a))      # dict\n\nb = set()\nprint(type(b))      # set`
+  },
+  {
+    cat: "python",
+    q: "Tuple 1 phần tử viết như thế nào?",
+    a: `Tuple 1 phần tử cần dấu phẩy: <code>(1,)</code>. Nếu viết <code>(1)</code> thì đó chỉ là số nguyên trong ngoặc.`,
+    code: `t1 = (1)\nt2 = (1,)\nprint(type(t1))  # int\nprint(type(t2))  # tuple`
+  },
+  {
+    cat: "python",
+    q: "So sánh chaining: 1 < x < 10 có nghĩa gì?",
+    a: `Python hỗ trợ chaining: <code>1 &lt; x &lt; 10</code> tương đương <code>(1 &lt; x) and (x &lt; 10)</code>.`,
+    code: `x = 7\nprint(1 < x < 10)        # True\nprint((1 < x) and (x < 10))  # True`
+  },
+  {
+    cat: "python",
+    q: "Falsy/Truthy: những giá trị nào thường bị coi là False?",
+    a: `Các giá trị “falsy” phổ biến: <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>()</code>, <code>None</code>, <code>False</code>. Còn lại thường là truthy.`,
+    code: `values = [0, 1, "", "hi", [], [1], None]\nfor v in values:\n    print(v, bool(v))`
+  },
+  {
+    cat: "python",
+    q: "dict.get(key, default) khác dict[key] thế nào?",
+    a: `<code>d[key]</code> sẽ raise <code>KeyError</code> nếu key không có. <code>d.get(key, default)</code> an toàn hơn và trả default khi thiếu key.`,
+    code: `d = {"a": 1}\nprint(d.get("b", 0))  # 0\n# print(d["b"])      # KeyError`
+  },
+  {
+    cat: "python",
+    q: "Duyệt dict keys/values/items khác nhau thế nào?",
+    a: `<code>.keys()</code> duyệt key, <code>.values()</code> duyệt value, <code>.items()</code> duyệt cặp (key, value). Interview hay hỏi <b>.items()</b>.`,
+    code: `d = {"ten": "A", "tuoi": 20}\nfor k in d.keys():\n    print(k)\nfor v in d.values():\n    print(v)\nfor k, v in d.items():\n    print(k, v)`
+  },
+  {
+    cat: "python",
+    q: "break/continue và vòng lặp else là gì?",
+    a: `Vòng lặp có <code>else</code> sẽ chạy khi vòng lặp kết thúc <b>tự nhiên</b> (không bị <code>break</code>).`,
+    code: `for x in [1, 3, 5]:\n    if x % 2 == 0:\n        print("found")\n        break\nelse:\n    print("no even")  # chạy vì không break`
+  },
+  {
+    cat: "python",
+    q: "Khi nào dùng for, khi nào dùng while? Ví dụ “sentinel loop”.",
+    a: `<b>for</b> khi duyệt collection/biết trước số lần. <b>while</b> khi lặp đến khi điều kiện đạt. Sentinel loop: đọc input đến khi gặp giá trị dừng.`,
+    code: `while True:\n    s = input("Nhập (q để thoát): ")\n    if s == "q":\n        break\n    print("Bạn nhập:", s)`
+  },
+  {
+    cat: "openai",
+    q: "Token là gì (ở mức cơ bản) và vì sao quan trọng?",
+    a: `Token là “đơn vị” mà model dùng để xử lý văn bản (không hẳn là ký tự hay từ). Token ảnh hưởng <b>chi phí</b> và <b>giới hạn độ dài</b> (context + output).`,
+    code: `# Bạn thường xem token qua response.usage\n# response.usage.total_tokens\n# response.usage.prompt_tokens\n# response.usage.completion_tokens`
+  },
+  {
+    cat: "openai",
+    q: "Template tối thiểu để gọi Chat Completions trong Python?",
+    a: `Cần: tạo client, chọn model, gửi <code>messages</code>, lấy <code>choices[0].message.content</code>.`,
+    code: `from openai import OpenAI\n\nclient = OpenAI()\nres = client.chat.completions.create(\n  model="gpt-4o-mini",\n  messages=[\n    {"role":"system","content":"Bạn là trợ lý hữu ích."},\n    {"role":"user","content":"Tóm tắt Python list trong 2 câu."}\n  ],\n  temperature=0.2\n)\nprint(res.choices[0].message.content)`
+  },
+  {
+    cat: "openai",
+    q: "Nên đặt system prompt như thế nào để ra câu trả lời “phỏng vấn”?",
+    a: `Nói rõ <b>vai trò</b>, <b>mục tiêu</b>, <b>format</b>, và <b>độ dài</b>. Tránh mơ hồ.`,
+    code: `system = "Bạn là interviewer Python. Trả lời ngắn gọn, theo bullet, có ví dụ 5 dòng."\nmessages = [\n  {"role":"system","content": system},\n  {"role":"user","content":"Giải thích dict.get khác dict[key]."}\n]`
+  },
+  {
+    cat: "openai",
+    q: "temperature ảnh hưởng gì? Khi nào nên để thấp?",
+    a: `<code>temperature</code> càng thấp → output càng ổn định/ít “bay”. Nên để thấp cho: Q&A, phân loại, code, format chuẩn.`,
+    code: `client.chat.completions.create(\n  model="gpt-4o-mini",\n  messages=[{"role":"user","content":"Viết hàm kiểm tra số chẵn."}],\n  temperature=0.1\n)`
+  },
+  {
+    cat: "openai",
+    q: "Multi-turn conversation: API có tự nhớ không?",
+    a: `Không. Bạn phải giữ lịch sử <code>messages</code> phía client và gửi lại mỗi lần gọi.`,
+    code: `history = [{"role":"system","content":"Bạn là trợ lý."}]\n\nhistory.append({"role":"user","content":"List là gì?"})\nres = client.chat.completions.create(model="gpt-4o-mini", messages=history)\nreply = res.choices[0].message.content\nhistory.append({"role":"assistant","content":reply})`
+  },
+  {
+    cat: "openai",
+    q: "Làm sao “ép” model trả JSON và parse trong Python?",
+    a: `Bạn có thể yêu cầu output JSON rõ ràng và parse bằng <code>json.loads</code>. (Tùy SDK/endpoint, có thể hỗ trợ <code>response_format</code>.)`,
+    code: `import json\nres = client.chat.completions.create(\n  model="gpt-4o-mini",\n  messages=[{\n    "role":"user",\n    "content":"Trả về JSON {\\\"is_even\\\": true/false} cho số 7."\n  }]\n)\nobj = json.loads(res.choices[0].message.content)\nprint(obj)`
+  },
+  {
+    cat: "openai",
+    q: "Các lỗi hay gặp khi gọi API và cách xử lý cơ bản?",
+    a: `Hay gặp: sai API key (Authentication), quá giới hạn (RateLimit), lỗi server (APIError). Cách cơ bản: try/except + retry backoff cho RateLimit.`,
+    code: `from openai import AuthenticationError, RateLimitError, APIError\nimport time\n\ntry:\n  res = client.chat.completions.create(model="gpt-4o-mini", messages=[...])\nexcept RateLimitError:\n  time.sleep(2)\nexcept AuthenticationError:\n  print("Sai API key")\nexcept APIError as e:\n  print("API lỗi:", e)`
+  },
+  {
+    cat: "openai",
+    q: "Chọn model nhanh: khi nào dùng gpt-4o vs gpt-4o-mini?",
+    a: `<b>gpt-4o-mini</b>: mặc định cho đa số bài tập/flashcards, rẻ/nhanh. <b>gpt-4o</b>: khi cần chất lượng cao, câu trả lời khó, hoặc yêu cầu chính xác hơn.`,
+    code: `# luyện flashcards / Q&A thường dùng\nmodel = "gpt-4o-mini"\n\n# câu hỏi khó / cần chất lượng\nmodel = "gpt-4o"`
+  }
+];
+
+let seen = new Set();
+let currentCat = "all";
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function getFiltered() {
+  return currentCat === "all" ? QA : QA.filter(q => q.cat === currentCat);
+}
+
+function updateProgress() {
+  const filtered = getFiltered();
+  const total = filtered.length;
+  const countSeen = filtered.reduce((acc, item) => acc + (seen.has(item.q) ? 1 : 0), 0);
+  document.getElementById("progress-text").textContent = `${countSeen} / ${total} đã xem`;
+  document.getElementById("progress-bar").style.width = total ? (countSeen / total * 100) + "%" : "0%";
+}
+
+function renderCards() {
+  const container = document.getElementById("cards-container");
+  const filtered = getFiltered();
+  container.innerHTML = "";
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="no-result">Không có câu hỏi nào.</div>';
+    return;
+  }
+
+  filtered.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const tagClass = item.cat === "python" ? "tag-python" : "tag-openai";
+    const tagLabel = item.cat === "python" ? "Python" : "OpenAI API";
+
+    const ansId = `ans-${currentCat}-${idx}`;
+    const safeCode = item.code ? escapeHtml(item.code) : "";
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="question">Q${idx + 1}. ${item.q}</div>
+        <span class="tag ${tagClass}">${tagLabel}</span>
+      </div>
+      <button class="reveal-btn" data-idx="${idx}" aria-expanded="false" aria-controls="${ansId}">Xem đáp án →</button>
+      <div class="answer" id="${ansId}">
+        <p>${item.a.replace(/\n/g, '<br>')}</p>
+        ${item.code ? `<pre><code>${safeCode}</code></pre>` : ""}
+      </div>
+    `;
+
+    container.appendChild(card);
+
+    card.querySelector(".reveal-btn").addEventListener("click", function() {
+      const ans = document.getElementById(ansId);
+      const isOpen = ans.classList.contains("open");
+      ans.classList.toggle("open", !isOpen);
+      this.textContent = isOpen ? "Xem đáp án →" : "Ẩn đáp án ↑";
+      this.setAttribute("aria-expanded", String(!isOpen));
+      if (!isOpen) seen.add(item.q);
+      updateProgress();
+    });
+  });
+
+  updateProgress();
+}
+
+document.getElementById("filters").addEventListener("click", function(e) {
+  if (!e.target.classList.contains("filter-btn")) return;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  currentCat = e.target.dataset.cat;
+  renderCards();
+});
+
+renderCards();
+</script>
